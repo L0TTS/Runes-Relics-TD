@@ -1,6 +1,6 @@
 # Runes & Relics: TD — технические решения
 
-Дата сводки: 5 ноября 2026 года.
+Обновлено 28 декабря 2026 года.
 
 Статус: сводка решений, согласованных с техническим разработчиком при подготовке репозитория. Открытые вопросы явно отделены от принятых решений. Документ не является полным ТЗ или разрешением начать реализацию игры.
 
@@ -19,9 +19,9 @@
 | Область | Согласованное решение |
 | --- | --- |
 | Платформа игры | Только Windows |
-| Движок | Unity 6.3 LTS |
+| Движок | Unity 6.3 LTS, [6000.3.31f1](https://unity.com/releases/editor/whats-new/6000.3.31f1) |
 | Язык | C# |
-| Графический конвейер | URP |
+| Графический конвейер | URP Forward+ и Entities Graphics для массовой отрисовки |
 | Массовый бой | Entities/ECS для врагов и игровых снарядов |
 | Тяжёлые вычисления | Jobs и Burst там, где подходят для задачи |
 | Камера, меню, интерфейс | GameObject/MonoBehaviour |
@@ -33,7 +33,25 @@
 | Автоматические проверки | Unity Test Framework |
 | Выпуск | Steam; отдельные сборки только для тестирования |
 
-Конкретный патч Unity 6.3 LTS и совместимые версии пакетов проверяем и согласуем перед установкой. Выбор ветки движка не утверждает произвольные версии пакетов. Поддержка геймпада не входит в согласованный объём.
+Поддержка геймпада не входит в согласованный объём.
+
+### Версии для первого запуска
+
+Набор согласован 28 декабря 2026 года по документации Unity 6000.3 и [истории обновлений пакетов](https://unity.com/releases/editor/whats-new/6000.3.27f1). Проверка в самом проекте предстоит при его создании.
+
+| Пакет | Версия | Что учесть |
+| --- | --- | --- |
+| [URP](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.3/changelog/CHANGELOG.html) | 17.3.0 | Оставляем штатные версии URP, SRP Core и Shader Graph для выбранного редактора |
+| [Entities](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.entities.html) и [Entities Graphics](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.entities.graphics.html) | 1.5.0 для обоих | В URP версия 1.5.0 требует [Forward+](https://docs.unity3d.com/Packages/com.unity.entities.graphics@1.5/manual/requirements-and-compatibility.html) |
+| [Burst](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.burst.html), [Collections](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.collections.html), [Mathematics](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.mathematics.html) | 1.8.31, 2.7.1, 1.3.3 соответственно | Сверить версии после разрешения зависимостей |
+| [Input System](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.inputsystem.html) | 1.20.2 | Проверить запуск Windows Player и ввод с клавиатуры и мыши |
+| [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html) | 2.0.0 | [TextMesh Pro](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/TextMeshPro/index.html) входит в пакет |
+| [Localization](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.localization.html) | 1.5.14 | [Пакет](https://packages.unity.com/com.unity.localization) зависит от Addressables и Newtonsoft JSON |
+| [Unity Test Framework](https://docs.unity3d.com/Packages/com.unity.test-framework@1.6/manual/index.html) | 1.6.0 | Штатный пакет редактора |
+
+В [манифесте Entities](https://packages.unity.com/com.unity.entities) указаны более ранние патчи Burst и Mathematics. Косвенные зависимости разрешает Unity Package Manager. При первом импорте сверяем таблицу с фактическим набором, разбираем расхождения и проверяем чистую сборку Windows x64. В Git сохраняем `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json` и [сгенерированный `Packages/packages-lock.json`](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-conflicts-auto.html).
+
+Если будем загружать модели через Addressables, проверим их материалы в сборке с включённым Optimize Mesh Data. Unity отмечает риск потери нужных материалу данных вершин в [UUM-167223](https://issuetracker.unity.com/issues/28997).
 
 ## 3. Архитектура и границы систем
 
@@ -81,15 +99,15 @@
 ## 8. Графика, ресурсы и камера
 
 - Художественное направление — стилизованное 3D в духе Warcraft.
-- Используются готовые ассеты и собственные ресурсы. Карты в Unity собирает технический разработчик по описаниям и требованиям в `docs/`.
+- Все 3D-модели создаём сами. Инструменты моделирования и анимации выберем отдельно. Карты в Unity собирает технический разработчик по описаниям и требованиям в `docs/`.
 - Камера поддерживает перемещение над картой, вращение, изменение наклона и близкое приближение для детального осмотра моделей.
 - Детальное приближение доступно непосредственно во время боя, без обязательной паузы.
 - Нужны ограничения от проваливания камеры под землю и прохождения внутрь моделей.
 - При удалении камеры уменьшается визуальная детализация моделей и эффектов, при этом сохраняется полный расчёт боя.
 - Численные пределы камеры, уровни детализации, пороги переключения и конкретные привязки управления пока не заданы.
-- Способ массовой анимации остаётся открытым. Его проверяют на выбранных моделях до закупки большого набора ресурсов.
+- Способ массовой анимации выбираем после [сравнения боя с анимацией и без неё](PERFORMANCE.md#этапы-и-камера) на первой собственной модели противника. Эту проверку проводим до создания остальных моделей противников.
 
-В рассмотренной документации Entities Graphics 1.4 деформации моделей отмечены как экспериментальные. Это ограничение рассмотренного кандидата, а не выбор конкретной версии пакета или технологии анимации. Статус необходимо проверить для фактически выбираемых версий. [Документация деформаций](https://docs.unity3d.com/Packages/com.unity.entities.graphics@1.4/manual/mesh_deformations.html).
+В [Entities Graphics 1.5.0](https://docs.unity3d.com/Packages/com.unity.entities.graphics@1.5/manual/mesh_deformations.html) деформация мешей остаётся экспериментальной. Она рассчитывается и для объектов вне кадра. Границы отрисовки автоматически не подстраиваются под позу. У этой функции нет совместимости с VFX Graph. При приближении камеры отдельно проверяем нагрузку GPU и видимость анимации у краёв кадра.
 
 ## 9. Масштаб и проверка производительности
 
@@ -98,8 +116,8 @@
 - Первый ориентир производительности — 60 FPS при 1920×1080 на ПК разработчика, указанном ниже.
 - Производительность измеряется в Windows-сборке. Проверяются обзор массового боя и крупный план при продолжающейся полной симуляции.
 - Достижимость масштаба пока не подтверждена. Это целевой ориентир, а не результат теста или минимальные требования игроков.
-- Минимальное оборудование игроков, настройки качества, состав и длительность нагрузочных сценариев, метрики плавности и окончательные критерии приёмки ещё не согласованы.
-- Ступени 10 000 → 20 000 → 50 000 врагов обсуждались как предложение для поиска предела. Они не утверждены как обязательные критерии готовности.
+- [Сценарий первого замера](PERFORMANCE.md) задаёт базовую нагрузку в 1 000 врагов, целевую в 10 000 и стрессовую в 20 000. Проверку на 50 000 оставляем для возможного поиска предела.
+- Предварительные пороги относятся к стенду. Минимальное оборудование игроков, настройки качества и окончательные критерии приёмки полной игры остаются открытыми.
 
 ## 10. Проверки корректности
 
@@ -126,29 +144,29 @@ Unity Test Framework используется для проверок важны
 
 | Вопрос | Что нужно для решения |
 | --- | --- |
-| Конкретный патч Unity и версии пакетов | Проверка совместимости и отдельное согласование перед установкой |
+| Проверка выбранных версий | Чистый импорт, сверка зависимостей и запуск Windows-сборки по разделу 2 |
 | Движение и поиск пути | Ответы Q-01, Q-17 и Q-18: метрика баланса веток и выбор при равенстве, влияние строительства и стен, изменяемость маршрутов |
 | Поиск целей и попадания снарядов | Ответы Q-08/Q-09/Q-11: правила атак, столкновений, потери цели и эффектов |
 | Статусы, формулы и синергии | Ответы Q-10/Q-11/Q-13/Q-20: состав эффектов и порядок взаимодействий |
-| Частота симуляции | Требования боя и измерения нагрузки |
+| Частота симуляции игры | Требования боя и измерения нагрузки. Для первого замера выбрано 60 Гц |
 | Анимация, отрисовка массовых объектов и эффекты | Выбранные модели, крупный план и измерения; выбор URP/ECS не закрывает этот вопрос |
 | Сеть рейтингового 1×1 и таблица лидеров | Ответы Q-25 и Q-26 об офлайн-результатах, завершении матча и отключениях. Затем согласовать авторитетный расчёт, передачу состояния, проверку результатов, транспорт и интеграцию со Steam. Измерить сетевую нагрузку |
 | Слоты, сериализатор и совместимость сохранений | Отдельное решение; правила сетевых сохранений также открыты |
 | Экраны, доступность и настройки управления | Описание интерфейса и действий игрока |
 | Звук | Требования к музыке, эффектам и озвучке; затем выбор инструментов |
-| Минимальные требования и приёмка | Настройки качества, согласованные сценарии и результаты замеров |
+| Минимальные требования и приёмка полной игры | Настройки качества, пиковая нагрузка в игре и результаты замеров |
 
 Игровые вопросы ведём в [QUESTIONS.md](QUESTIONS.md), настройки репозитория и процесс сборок — в [DEVELOPMENT.md](DEVELOPMENT.md), последовательность этапов — в [ROADMAP.md](ROADMAP.md).
 
 ## Официальные материалы, использованные при обсуждении
 
-Ссылки служат обоснованием выбранных направлений и кандидатных ограничений; актуальные лицензии и совместимость проверяются при выборе конкретных версий и перед выпуском.
+Здесь сохранены в том числе материалы по более ранним версиям, изученные при выборе технологий. Для первого запуска используем [согласованные версии из раздела 2](#версии-для-первого-запуска). Лицензии и совместимость повторно проверяем перед выпуском.
 
 - [Поддержка Unity 6](https://unity.com/releases/unity-6/support).
 - [Unity Personal и финансовый порог](https://unity.com/products/unity-personal), [отмена Runtime Fee](https://unity.com/products/pricing-updates). Выбран Unity; право на конкретный тариф проверяется по применимым условиям.
 - [Выбор графического конвейера](https://docs.unity.com/en-us/engine/6000.0/manual/render-pipelines/choose-a-render-pipeline/pipeline).
-- [ECS](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/concepts-intro.html), [Jobs](https://docs.unity3d.com/6000.0/Documentation/Manual/JobSystem.html), [Burst](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html).
+- [ECS](https://docs.unity3d.com/Packages/com.unity.entities@1.5/manual/concepts-intro.html), [Jobs](https://docs.unity3d.com/6000.3/Documentation/Manual/job-system.html), [Burst](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html).
 - [ScriptableObject](https://docs.unity3d.com/6000.3/Documentation/Manual/class-ScriptableObject.html), [baking](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/baking-overview.html).
-- [Input Actions](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/Actions.html), [сравнение UI-систем](https://docs.unity3d.com/6000.3/Documentation/Manual/UI-system-compare.html), [локализация](https://docs.unity3d.com/Packages/com.unity.localization@1.5/manual/StringTables.html).
-- [Asmdef](https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definition-files.html), [Unity Test Framework](https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/index.html).
+- [Input Actions](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/Actions.html), [сравнение UI-систем](https://docs.unity3d.com/6000.3/Documentation/Manual/UI-system-compare.html), [локализация](https://docs.unity3d.com/Packages/com.unity.localization@1.5/manual/StringTables.html).
+- [Asmdef](https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definition-files.html), [Unity Test Framework](https://docs.unity3d.com/Packages/com.unity.test-framework@1.6/manual/index.html).
 - [Steam Networking](https://partner.steamgames.com/doc/features/multiplayer/networking).

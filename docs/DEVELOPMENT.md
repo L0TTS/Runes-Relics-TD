@@ -21,7 +21,7 @@
 
 ## Согласованное дерево проекта
 
-Статус: согласовано с техническим разработчиком 5 ноября 2026 года. Ниже целевая схема, каталоги ещё не созданы. Существующая документация сохраняется; приведены только основные группы.
+Структура согласована 5 ноября 2026 года. Для [первого запуска](../README.md#запуск-и-проверки) созданы каталоги `Art/`, `Scenes/` и `Settings/` внутри `Assets/_Project/`. Остальные каталоги из схемы добавляем по мере необходимости.
 
 ```text
 <корень репозитория>/
@@ -136,15 +136,15 @@ Presentation передаёт действия через проверяемые
 ## Что требуется согласовать и настроить позднее
 
 - Объёмы и ограничения Git LFS, установка у обоих разработчиков и применение согласованного списка форматов; правила блокировки бинарных файлов при необходимости.
-- Настройки сериализации ресурсов Unity, .gitignore для сгенерированных файлов и одинаковое окружение обоих разработчиков.
+- Проверка окружения у участников, работающих в Unity. В проекте задано Force Text. Кэши Unity, в том числе `Assets/SceneDependencyCache`, и локальные сборки исключены через [`.gitignore`](../.gitignore).
 - Настройка защиты `main`. Порядок веток, их обновление, squash merge и критерии ревью согласованы.
 - GitHub Issues уже используются. Отдельно проверить статус доски Projects, проектных меток и доступа участников к доске.
 - Подготовка окружения для ручных сборок и согласование закрытого канала передачи сборок; CI и внешний канал тестирования пока не выбраны.
 
 ## Основания
 
-- [Метаданные ресурсов Unity](https://docs.unity.com/en-us/engine/6000.3/manual/assets-and-media/import-assets/asset-metadata): идентификаторы ссылок хранятся в .meta.
-- [Сборки Unity](https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definition-files.html): управление зависимостями через asmdef.
+- [Метаданные ресурсов Unity](https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/import-assets/asset-metadata): идентификаторы ссылок хранятся в .meta.
+- [Сборки Unity](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/script-compilation/assembly-definition-files): управление зависимостями через asmdef.
 - [Совместная работа с Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/collaboration-with-git-large-file-storage): работа с бинарными ресурсами требует доступного участникам LFS-хранилища; часть ресурсов не отображается в PR и проверяется локально.
 
 - [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects).

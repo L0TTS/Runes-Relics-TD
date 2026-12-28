@@ -19,7 +19,7 @@
 | Область | Согласованное решение |
 | --- | --- |
 | Платформа игры | Только Windows |
-| Движок | Unity 6.3 LTS, [6000.3.31f1](https://unity.com/releases/editor/whats-new/6000.3.31f1) |
+| Движок | Unity 6.7 LTS, [6000.7.1f1](https://unity.com/releases/editor/whats-new/6000.7.1f1) |
 | Язык | C# |
 | Графический конвейер | URP Forward+ и Entities Graphics для массовой отрисовки |
 | Массовый бой | Entities/ECS для врагов и игровых снарядов |
@@ -37,19 +37,20 @@
 
 ### Версии для первого запуска
 
-Набор согласован 28 декабря 2026 года по документации Unity 6000.3 и [истории обновлений пакетов](https://unity.com/releases/editor/whats-new/6000.3.27f1). Проверка в самом проекте предстоит при его создании.
+Проект использует [Unity 6000.7.1f1](../ProjectSettings/ProjectVersion.txt). В [манифесте](../Packages/manifest.json) указаны прямые зависимости. Их версии совпадают с поставкой редактора и [результатом разрешения зависимостей](../Packages/packages-lock.json).
 
-| Пакет | Версия | Что учесть |
-| --- | --- | --- |
-| [URP](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.3/changelog/CHANGELOG.html) | 17.3.0 | Оставляем штатные версии URP, SRP Core и Shader Graph для выбранного редактора |
-| [Entities](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.entities.html) и [Entities Graphics](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.entities.graphics.html) | 1.5.0 для обоих | В URP версия 1.5.0 требует [Forward+](https://docs.unity3d.com/Packages/com.unity.entities.graphics@1.5/manual/requirements-and-compatibility.html) |
-| [Burst](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.burst.html), [Collections](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.collections.html), [Mathematics](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.mathematics.html) | 1.8.31, 2.7.1, 1.3.3 соответственно | Сверить версии после разрешения зависимостей |
-| [Input System](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.inputsystem.html) | 1.20.2 | Проверить запуск Windows Player и ввод с клавиатуры и мыши |
-| [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html) | 2.0.0 | [TextMesh Pro](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/TextMeshPro/index.html) входит в пакет |
-| [Localization](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.localization.html) | 1.5.14 | [Пакет](https://packages.unity.com/com.unity.localization) зависит от Addressables и Newtonsoft JSON |
-| [Unity Test Framework](https://docs.unity3d.com/Packages/com.unity.test-framework@1.6/manual/index.html) | 1.6.0 | Штатный пакет редактора |
+| Пакет | Версия |
+| --- | --- |
+| URP | 17.7.0 |
+| Entities, Entities Graphics, Collections, Input System | 6.7.0 |
+| Burst, Localization | 2.0.0 |
+| Mathematics | 1.4.0 |
+| uGUI с TextMeshPro | 2.7.0 |
+| Unity Test Framework | 1.9.0 |
 
-В [манифесте Entities](https://packages.unity.com/com.unity.entities) указаны более ранние патчи Burst и Mathematics. Косвенные зависимости разрешает Unity Package Manager. При первом импорте сверяем таблицу с фактическим набором, разбираем расхождения и проверяем чистую сборку Windows x64. В Git сохраняем `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json` и [сгенерированный `Packages/packages-lock.json`](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-conflicts-auto.html).
+Unity Package Manager подтягивает косвенные зависимости, включая Addressables и Newtonsoft JSON для Localization. В Git храним оба файла из `Packages/` и [политику доверия к пакетам](https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity67) из `ProjectSettings/PackageManager.policy`.
+
+Для проверки используем [сцену GraphicsCheck](../Assets/_Project/Scenes/GraphicsCheck.unity). Её камера и свет остаются объектами Unity. Куб из подсцены преобразуется в сущность. Сборка для Windows x64 использует Mono, DirectX 12, линейное цветовое пространство, URP Forward+ и SRP Batcher. [Запуск и проверка](../README.md#запуск-и-проверки)
 
 Если будем загружать модели через Addressables, проверим их материалы в сборке с включённым Optimize Mesh Data. Unity отмечает риск потери нужных материалу данных вершин в [UUM-167223](https://issuetracker.unity.com/issues/28997).
 
@@ -107,7 +108,7 @@
 - Численные пределы камеры, уровни детализации, пороги переключения и конкретные привязки управления пока не заданы.
 - Способ массовой анимации выбираем после [сравнения боя с анимацией и без неё](PERFORMANCE.md#этапы-и-камера) на первой собственной модели противника. Эту проверку проводим до создания остальных моделей противников.
 
-В [Entities Graphics 1.5.0](https://docs.unity3d.com/Packages/com.unity.entities.graphics@1.5/manual/mesh_deformations.html) деформация мешей остаётся экспериментальной. Она рассчитывается и для объектов вне кадра. Границы отрисовки автоматически не подстраиваются под позу. У этой функции нет совместимости с VFX Graph. При приближении камеры отдельно проверяем нагрузку GPU и видимость анимации у краёв кадра.
+В [Entities Graphics](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/packages-all/pack-core/com-unity-entities-graphics) 6.7.0 деформация мешей остаётся экспериментальной. По документации пакета (`Documentation~/mesh_deformations.md`), Unity обрабатывает и объекты вне кадра. Границы отрисовки автоматически не подстраиваются под позу. Деформация несовместима с VFX Graph. На крупном плане проверяем нагрузку GPU и видимость анимации у краёв кадра.
 
 ## 9. Масштаб и проверка производительности
 
@@ -129,7 +130,7 @@ Unity Test Framework используется для проверок важны
 - Роли разработчиков и порядок переноса из Notion описаны в [AGENTS.md](../AGENTS.md#работа-в-notion-и-репозитории). Учёт задач репозитория описан в [DEVELOPMENT.md](DEVELOPMENT.md#учёт-задач-в-github).
 - Бюджет разработки — 5 000–10 000 рублей в месяц. Отдельные покупки и подписки этим не утверждены.
 
-ПК технического разработчика, проверенный 5 ноября 2026 года:
+Исходная конфигурация для [замеров массового боя](PERFORMANCE.md) зафиксирована 5 ноября 2026 года.
 
 | Компонент | Характеристики |
 | --- | --- |
@@ -138,13 +139,13 @@ Unity Test Framework используется для проверок важны
 | RAM | 32 ГБ |
 | GPU | NVIDIA GeForce RTX 5060 Ti, 8 ГБ видеопамяти |
 
-Эта конфигурация служит первым ориентиром измерений и не является минимальными требованиями игры.
+Первый запуск проекта 28 декабря 2026 года проверили на другом оборудовании. Windows 11 Pro x64, Intel Core Ultra 7 265, 32 ГБ RAM и GeForce RTX 5070. В этом окружении прошли чистый импорт, компиляция, Play Mode и запуск сборки Windows x64. Проверка охватывает одну сущность в `GraphicsCheck`. Она не даёт оценки производительности массового боя. Перед замерами нужно подтвердить, какой ПК использовать для сравнения. Минимальные требования игры остаются открытыми.
 
 ## 12. Что ещё требуется решить
 
 | Вопрос | Что нужно для решения |
 | --- | --- |
-| Проверка выбранных версий | Чистый импорт, сверка зависимостей и запуск Windows-сборки по разделу 2 |
+| Оборудование для замеров | Подтвердить конфигурацию стенда из раздела 11 перед первым сравнением |
 | Движение и поиск пути | Ответы Q-01, Q-17 и Q-18: метрика баланса веток и выбор при равенстве, влияние строительства и стен, изменяемость маршрутов |
 | Поиск целей и попадания снарядов | Ответы Q-08/Q-09/Q-11: правила атак, столкновений, потери цели и эффектов |
 | Статусы, формулы и синергии | Ответы Q-10/Q-11/Q-13/Q-20: состав эффектов и порядок взаимодействий |

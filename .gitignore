@@ -3,6 +3,32 @@
 .env.*
 !.env.example
 
+# Unity regenerates these directories locally
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+/Assets/SceneDependencyCache/
+/Assets/SceneDependencyCache.meta
+
+# Local players and diagnostic files
+/[Bb]uild/
+/[Bb]uilds/
+/*.log
+/sysinfo.txt
+/crashlytics-build.properties
+
+# Generated IDE files
+/.vs/
+/.idea/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+
 # Operating system files
 .DS_Store
 Thumbs.db
